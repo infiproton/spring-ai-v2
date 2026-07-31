@@ -26,6 +26,7 @@ public class ChatController {
 
     @PostMapping("/itinerary")
     public ItineraryResponse generateItinerary(@RequestBody ItineraryRequest itineraryRequest) {
-        return itineraryService.prepareItinerary(itineraryRequest);
+        ItineraryResponse draftItinerary = itineraryService.prepareItinerary(itineraryRequest);
+        return itineraryService.improveItinerary(draftItinerary);
     }
 }
