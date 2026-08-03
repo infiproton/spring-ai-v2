@@ -2,6 +2,16 @@ spring:
   application:
     name: travel-ai-assistant
 
+  datasource:
+    url: jdbc:postgresql://localhost:5432/spring_ai
+    username: postgres
+    password: postgres
+
   ai:
     openai:
       api-key: ${OPENAI_API_KEY}
+    chat:
+      memory:
+        repository:
+          jdbc:
+            initialize-schema: always
