@@ -33,7 +33,7 @@ public class ChatController {
     }
 
     @GetMapping("/memory")
-    public List<Message> fetchMemory() {
-        return chatMemory.get("1234");
+    public List<Message> fetchMemory(@RequestParam String conversationId) {
+        return chatMemory.get(conversationId);
     }
 }
