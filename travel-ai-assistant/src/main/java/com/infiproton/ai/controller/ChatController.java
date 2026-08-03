@@ -7,10 +7,11 @@ import com.infiproton.ai.dto.ItineraryResponse;
 import com.infiproton.ai.service.ItineraryService;
 import com.infiproton.ai.service.TravelChatService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.chat.messages.Message;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api")
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class ChatController {
     private final TravelChatService travelChatService;
     private final ItineraryService itineraryService;
+    private final ChatMemory chatMemory;
 
     @PostMapping("/chat")
     public ChatResponse chat(@RequestBody ChatRequest chatRequest) {
@@ -28,5 +30,10 @@ public class ChatController {
     public ItineraryResponse generateItinerary(@RequestBody ItineraryRequest itineraryRequest) {
         ItineraryResponse draftItinerary = itineraryService.prepareItinerary(itineraryRequest);
         return itineraryService.improveItinerary(draftItinerary);
+    }
+
+    @GetMapping("/memory")
+    public List<Message> fetchMemory() {
+        return chatMemory.get("1234");
     }
 }
