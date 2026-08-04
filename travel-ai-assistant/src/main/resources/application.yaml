@@ -19,3 +19,7 @@ spring:
 logging:
   level:
     org.springframework.ai: DEBUG
+
+app:
+  weather:
+    api-key: ${WEATHER_API_KEY}
