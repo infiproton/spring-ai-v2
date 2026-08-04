@@ -2,6 +2,7 @@ package com.infiproton.ai.service;
 
 import com.infiproton.ai.dto.ChatRequest;
 import com.infiproton.ai.dto.ChatResponse;
+import com.infiproton.ai.tools.WeatherTools;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
@@ -28,6 +29,7 @@ public class TravelChatService {
     private Resource systemPromptTemplate;
 
     private final ChatMemory chatMemory;
+    private final WeatherTools weatherTools;
 
     public ChatResponse chat(ChatRequest chatRequest) {
 
@@ -55,6 +57,7 @@ public class TravelChatService {
                         advisorSpec.advisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                                 .param(ChatMemory.CONVERSATION_ID, conversationId)
                         )
+                .tools(weatherTools)
                 .call()
                 .content();
         return new ChatResponse(conversationId, aiResponse);

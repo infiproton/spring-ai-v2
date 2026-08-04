@@ -15,3 +15,7 @@ spring:
         repository:
           jdbc:
             initialize-schema: always
+
+logging:
+  level:
+    org.springframework.ai: DEBUG
