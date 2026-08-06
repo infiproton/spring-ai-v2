@@ -1,5 +1,6 @@
 package com.infiproton.ai.service;
 
+import com.infiproton.ai.advisors.TravelRAGAdvisor;
 import com.infiproton.ai.dto.ChatRequest;
 import com.infiproton.ai.dto.ChatResponse;
 import com.infiproton.ai.tools.ContactTools;
@@ -35,6 +36,7 @@ public class TravelChatService {
     private final WeatherTools weatherTools;
     private final ContactTools contactTools;
     private final VectorStore vectorStore;
+    private final TravelRAGAdvisor travelRAGAdvisor;
 
     public ChatResponse chat(ChatRequest chatRequest) {
 
@@ -62,7 +64,7 @@ public class TravelChatService {
                         advisorSpec.advisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
                                 .param(ChatMemory.CONVERSATION_ID, conversationId)
                         )
-                .advisors(QuestionAnswerAdvisor.builder(vectorStore).build())
+                .advisors(travelRAGAdvisor)
                 .tools(weatherTools, contactTools)
                 .call()
                 .content();
