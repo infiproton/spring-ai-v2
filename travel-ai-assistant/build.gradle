@@ -35,6 +35,9 @@ dependencies {
 
     implementation 'org.springframework.ai:spring-ai-starter-model-chat-memory-repository-jdbc'
     implementation 'org.postgresql:postgresql'
+
+    implementation 'org.springframework.ai:spring-ai-pdf-document-reader'
+    implementation 'org.springframework.ai:spring-ai-starter-vector-store-pgvector'
 }
 
 dependencyManagement {

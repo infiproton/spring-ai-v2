@@ -15,6 +15,10 @@ spring:
         repository:
           jdbc:
             initialize-schema: always
+    vectorstore:
+      pgvector:
+        initialize-schema: true
+        dimensions: 1536
 
 logging:
   level:
@@ -23,3 +27,9 @@ logging:
 app:
   weather:
     api-key: ${WEATHER_API_KEY}
+  data:
+    pdfs:
+      path: data/pdfs
+
+
+
