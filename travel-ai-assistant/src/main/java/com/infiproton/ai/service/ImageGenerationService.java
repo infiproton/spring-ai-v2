@@ -5,15 +5,18 @@ import org.springframework.ai.image.Image;
 import org.springframework.ai.image.ImageModel;
 import org.springframework.ai.image.ImagePrompt;
 import org.springframework.ai.image.ImageResponse;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import java.util.Base64;
 
 @Service
-@RequiredArgsConstructor
 public class ImageGenerationService {
 
     private final ImageModel imageModel;
+    public ImageGenerationService(@Qualifier("openAiImageModel") ImageModel imageModel) {
+        this.imageModel = imageModel;
+    }
 
     public byte[] generate(String message) {
         ImagePrompt prompt = new ImagePrompt(message);

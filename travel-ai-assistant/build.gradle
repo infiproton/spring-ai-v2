@@ -40,6 +40,8 @@ dependencies {
     implementation 'org.springframework.ai:spring-ai-starter-vector-store-pgvector'
     implementation 'org.springframework.ai:spring-ai-vector-store-advisor'
 
+    implementation 'org.springframework.ai:spring-ai-starter-model-stability-ai'
+
 }
 
 dependencyManagement {

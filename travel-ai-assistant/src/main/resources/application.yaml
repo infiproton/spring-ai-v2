@@ -10,6 +10,11 @@ spring:
   ai:
     openai:
       api-key: ${OPENAI_API_KEY}
+    stabilityai:
+      api-key: ${STABILITYAI_API_KEY}
+      image:
+        model: stable-diffusion-xl-1024-v1-0
+
     chat:
       memory:
         repository:
