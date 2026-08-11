@@ -21,6 +21,14 @@ public class AudioController {
     private final AudioService audioService;
     private final TravelChatService travelChatService;
 
+    @PostMapping("/to-speech")
+    public ResponseEntity<byte[]> textToSpeech(@RequestParam("text") String text) {
+        byte[] audio = audioService.textToSpeech(text);
+        return ResponseEntity.ok()
+                .header("Content-Type", "audio/mpeg")
+                .body(audio);
+    }
+
     @PostMapping("/chat")
     public AudioChatResponse chatWithAudio (@RequestParam("file") MultipartFile file) {
         // 1. upload file
