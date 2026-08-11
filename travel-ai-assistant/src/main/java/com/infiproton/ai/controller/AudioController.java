@@ -21,6 +21,22 @@ public class AudioController {
     private final AudioService audioService;
     private final TravelChatService travelChatService;
 
+    @PostMapping("/voice-assistant")
+    public ResponseEntity<byte[]> voiceChat(@RequestParam("file") MultipartFile file) {
+        AudioUploadResponse uploadResponse = audioService.store(file);
+        String transcript = audioService.speechToText(uploadResponse.getStoredFilename());
+        ChatResponse chatResponse = travelChatService.chat(ChatRequest.builder()
+                .message(transcript)
+                .build());
+        byte[] audioResponse = audioService.textToSpeech(chatResponse.getResponse());
+
+        return ResponseEntity.ok()
+                .header("Content-Type", "audio/mpeg")
+                .header("X-Transcript", transcript)
+                .body(audioResponse);
+    }
+
+
     @PostMapping("/to-speech")
     public ResponseEntity<byte[]> textToSpeech(@RequestParam("text") String text) {
         byte[] audio = audioService.textToSpeech(text);
