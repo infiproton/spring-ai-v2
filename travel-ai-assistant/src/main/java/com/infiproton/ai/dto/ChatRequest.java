@@ -1,8 +1,12 @@
 package com.infiproton.ai.dto;
 
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 
 @Data
+@Builder
+@AllArgsConstructor
 public class ChatRequest {
     private String conversationId;
     private String message;

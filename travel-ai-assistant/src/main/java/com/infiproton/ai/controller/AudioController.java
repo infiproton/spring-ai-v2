@@ -1,8 +1,11 @@
 package com.infiproton.ai.controller;
 
+import com.infiproton.ai.dto.AudioChatResponse;
 import com.infiproton.ai.dto.AudioUploadResponse;
+import com.infiproton.ai.dto.ChatRequest;
 import com.infiproton.ai.dto.ChatResponse;
 import com.infiproton.ai.service.AudioService;
+import com.infiproton.ai.service.TravelChatService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,6 +19,25 @@ import org.springframework.web.multipart.MultipartFile;
 @RequiredArgsConstructor
 public class AudioController {
     private final AudioService audioService;
+    private final TravelChatService travelChatService;
+
+    @PostMapping("/chat")
+    public AudioChatResponse chatWithAudio (@RequestParam("file") MultipartFile file) {
+        // 1. upload file
+        AudioUploadResponse uploadResponse = audioService.store(file);
+
+        // 2. convert audio into text
+        String transcript = audioService.speechToText(uploadResponse.getStoredFilename());
+
+        // 3. send transcript to chat service
+        ChatResponse chatResponse = travelChatService.chat(ChatRequest.builder()
+                        .message(transcript)
+                .build());
+
+        // 4. return the response
+        return new AudioChatResponse(transcript, chatResponse.getResponse());
+    }
+
 
     @PostMapping("/to-text")
     public ResponseEntity<ChatResponse> toText(@RequestParam("file") MultipartFile file) {
