@@ -35,6 +35,8 @@ app:
   data:
     pdfs:
       path: data/pdfs
+  audio:
+    upload-dir: data/audio
 
 
 
