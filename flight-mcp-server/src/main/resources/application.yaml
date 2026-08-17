@@ -1,0 +1,15 @@
+
+server:
+  port: 8081
+
+spring:
+  application:
+    name: flight-mcp-server
+  ai:
+    mcp:
+        server:
+          name: flight-mcp-server
+          version: 1.0.0
+          protocol: STATELESS
+          streamable-http:
+            mcp-endpoint: /mcp
