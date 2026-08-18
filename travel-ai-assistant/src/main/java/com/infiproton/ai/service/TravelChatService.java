@@ -16,6 +16,7 @@ import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
+import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.ai.vectorstore.VectorStore;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -38,6 +39,7 @@ public class TravelChatService {
     private final ContactTools contactTools;
     private final VectorStore vectorStore;
     private final TravelRAGAdvisor travelRAGAdvisor;
+    private final ToolCallbackProvider mcpToolProvider;
 
     public Flux<String> stream(ChatRequest chatRequest) {
         return chatClient.prompt().user(chatRequest.getMessage())
@@ -72,7 +74,7 @@ public class TravelChatService {
                                 .param(ChatMemory.CONVERSATION_ID, conversationId)
                         )
                 .advisors(travelRAGAdvisor)
-                .tools(weatherTools, contactTools)
+                .tools(weatherTools, contactTools, mcpToolProvider)
                 .call()
                 .content();
         return new ChatResponse(conversationId, aiResponse);

@@ -24,10 +24,19 @@ spring:
       pgvector:
         initialize-schema: true
         dimensions: 1536
+    mcp:
+      client:
+        enabled: true
+        streamable-http:
+          connections:
+            flights:
+              url: http://localhost:8081
 
 logging:
   level:
     org.springframework.ai: DEBUG
+    io:
+        modelcontextprotocol: DEBUG
 
 app:
   weather:
