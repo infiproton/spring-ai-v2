@@ -2,6 +2,7 @@ package com.infiproton.ai.service;
 
 import com.infiproton.ai.dto.ItineraryRequest;
 import com.infiproton.ai.dto.ItineraryResponse;
+import com.infiproton.ai.gateway.AIGatewayService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -20,7 +21,7 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class ItineraryService {
-    private final ChatClient chatClient;
+    private final AIGatewayService aiGatewayService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Value("classpath:prompts/travel-system-prompt.st")
@@ -43,7 +44,7 @@ public class ItineraryService {
         ));
 
         Prompt prompt = new Prompt(systemMessage, input);
-        return chatClient.prompt(prompt).call().entity(ItineraryResponse.class);
+        return aiGatewayService.chatForEntity(prompt, ItineraryResponse.class);
     }
 
     public ItineraryResponse improveItinerary(ItineraryResponse itineraryResponse) {
@@ -71,7 +72,7 @@ public class ItineraryService {
                 "itinerary", itineraryString
         ));
         Prompt prompt = new Prompt(userMessage);
-        return chatClient.prompt(prompt).call().entity(ItineraryResponse.class);
+        return aiGatewayService.chatForEntity(prompt, ItineraryResponse.class);
 
     }
 }

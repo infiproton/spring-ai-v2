@@ -3,16 +3,14 @@ package com.infiproton.ai.service;
 import com.infiproton.ai.advisors.TravelRAGAdvisor;
 import com.infiproton.ai.dto.ChatRequest;
 import com.infiproton.ai.dto.ChatResponse;
+import com.infiproton.ai.gateway.AIGatewayService;
 import com.infiproton.ai.tools.ContactTools;
 import com.infiproton.ai.tools.WeatherTools;
 import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.vectorstore.QuestionAnswerAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
-import org.springframework.ai.chat.messages.SystemMessage;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.ai.chat.prompt.Prompt;
 import org.springframework.ai.chat.prompt.PromptTemplate;
@@ -29,22 +27,18 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class TravelChatService {
-    private final ChatClient chatClient;
-
     @Value("classpath:prompts/travel-system-prompt.st")
     private Resource systemPromptTemplate;
 
     private final ChatMemory chatMemory;
     private final WeatherTools weatherTools;
     private final ContactTools contactTools;
-    private final VectorStore vectorStore;
     private final TravelRAGAdvisor travelRAGAdvisor;
     private final ToolCallbackProvider mcpToolProvider;
+    private final AIGatewayService aiGatewayService;
 
     public Flux<String> stream(ChatRequest chatRequest) {
-        return chatClient.prompt().user(chatRequest.getMessage())
-                .stream()
-                .content();
+        return aiGatewayService.stream(chatRequest.getMessage());
     }
 
     public ChatResponse chat(ChatRequest chatRequest) {
@@ -52,11 +46,11 @@ public class TravelChatService {
         PromptTemplate promptTemplate = new PromptTemplate(systemPromptTemplate);
 
         Message systemMessage = promptTemplate.createMessage(
-            Map.of(
-                    "attractionsPerDay", 3,
-                    "foodsPerDay", 2,
-                    "maxWords", 50
-            )
+                Map.of(
+                        "attractionsPerDay", 3,
+                        "foodsPerDay", 2,
+                        "maxWords", 50
+                )
         );
 
         Prompt prompt = new Prompt(
@@ -65,18 +59,17 @@ public class TravelChatService {
         );
 
         // Generate a conversation Id if one is not provided
-        String conversationId = chatRequest.getConversationId() == null?
-                UUID.randomUUID().toString(): chatRequest.getConversationId();
+        String conversationId = chatRequest.getConversationId() == null ?
+                UUID.randomUUID().toString() : chatRequest.getConversationId();
 
-        String aiResponse =  chatClient.prompt(prompt)
-                .advisors( advisorSpec ->
-                        advisorSpec.advisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                                .param(ChatMemory.CONVERSATION_ID, conversationId)
-                        )
-                .advisors(travelRAGAdvisor)
-                .tools(weatherTools, contactTools, mcpToolProvider)
-                .call()
-                .content();
+        String aiResponse = aiGatewayService.chat(prompt,
+                advisorSpec -> advisorSpec
+                        .advisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
+                        .param(ChatMemory.CONVERSATION_ID, conversationId)
+                        .advisors(travelRAGAdvisor)
+                ,
+                weatherTools, contactTools, mcpToolProvider);
+
         return new ChatResponse(conversationId, aiResponse);
     }
 }
