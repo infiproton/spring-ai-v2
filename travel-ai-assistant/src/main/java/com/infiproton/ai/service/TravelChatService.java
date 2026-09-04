@@ -4,6 +4,8 @@ import com.infiproton.ai.advisors.TravelRAGAdvisor;
 import com.infiproton.ai.dto.ChatRequest;
 import com.infiproton.ai.dto.ChatResponse;
 import com.infiproton.ai.gateway.AIGatewayService;
+import com.infiproton.ai.guardrails.GuardrailService;
+import com.infiproton.ai.guardrails.PolicyDecision;
 import com.infiproton.ai.tools.ContactTools;
 import com.infiproton.ai.tools.WeatherTools;
 import lombok.RequiredArgsConstructor;
@@ -36,6 +38,7 @@ public class TravelChatService {
     private final TravelRAGAdvisor travelRAGAdvisor;
     private final ToolCallbackProvider mcpToolProvider;
     private final AIGatewayService aiGatewayService;
+    private final GuardrailService guardrailService;
 
     public Flux<String> stream(ChatRequest chatRequest) {
         return aiGatewayService.stream(chatRequest.getMessage());
@@ -52,6 +55,11 @@ public class TravelChatService {
                         "maxWords", 50
                 )
         );
+
+        PolicyDecision decision = guardrailService.validateRequest(chatRequest.getMessage());
+        if(!decision.allowed()) {
+            return new ChatResponse("", decision.reason());
+        }
 
         Prompt prompt = new Prompt(
                 systemMessage,
