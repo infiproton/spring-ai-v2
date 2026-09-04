@@ -43,6 +43,7 @@ dependencies {
     implementation 'org.springframework.ai:spring-ai-starter-model-stability-ai'
 
     implementation 'org.springframework.ai:spring-ai-starter-mcp-client-webflux'
+    implementation 'com.github.ben-manes.caffeine:caffeine:3.2.2'
 
 }
 

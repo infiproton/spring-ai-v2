@@ -1,6 +1,9 @@
 package com.infiproton.ai.service;
 
 import com.infiproton.ai.advisors.TravelRAGAdvisor;
+import com.infiproton.ai.cache.CacheDecision;
+import com.infiproton.ai.cache.CachePolicyEngine;
+import com.infiproton.ai.cache.ResponseCacheService;
 import com.infiproton.ai.dto.ChatRequest;
 import com.infiproton.ai.dto.ChatResponse;
 import com.infiproton.ai.gateway.AIGatewayService;
@@ -10,6 +13,7 @@ import com.infiproton.ai.security.PIIRedactionService;
 import com.infiproton.ai.tools.ContactTools;
 import com.infiproton.ai.tools.WeatherTools;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
@@ -29,6 +33,7 @@ import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class TravelChatService {
     @Value("classpath:prompts/travel-system-prompt.st")
     private Resource systemPromptTemplate;
@@ -41,6 +46,9 @@ public class TravelChatService {
     private final AIGatewayService aiGatewayService;
     private final GuardrailService guardrailService;
     private final PIIRedactionService piiRedactionService;
+
+    private final CachePolicyEngine cachePolicyEngine;
+    private final ResponseCacheService responseCacheService;
 
     public Flux<String> stream(ChatRequest chatRequest) {
         return aiGatewayService.stream(chatRequest.getMessage());
@@ -64,6 +72,17 @@ public class TravelChatService {
         }
         String sanitizedMessage = piiRedactionService.sanitize(chatRequest.getMessage());
 
+        // Integrate Caching
+        CacheDecision cacheDecision = cachePolicyEngine.evaluate(sanitizedMessage);
+        if(cacheDecision.cacheable()) {
+            String cachedResponse = responseCacheService.get(sanitizedMessage);
+            if(cachedResponse != null) {
+                return new ChatResponse("", cachedResponse);
+            }
+        } else {
+            log.info("This request is not cacheable");
+        }
+
         Prompt prompt = new Prompt(
                 systemMessage,
                 new UserMessage(sanitizedMessage)
@@ -80,6 +99,10 @@ public class TravelChatService {
                         .advisors(travelRAGAdvisor)
                 ,
                 weatherTools, contactTools, mcpToolProvider);
+
+        if(cacheDecision.cacheable()) {
+            responseCacheService.put(sanitizedMessage, aiResponse);
+        }
 
         return new ChatResponse(conversationId, aiResponse);
     }
